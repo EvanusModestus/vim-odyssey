@@ -1,0 +1,47 @@
+[package]
+name = "vim-odyssey"
+version = "0.1.0"
+edition = "2021"
+authors = ["Evan Modestus"]
+description = "An epic Zelda-like vim learning adventure with Kurby the Regex Ninja"
+license = "MIT"
+keywords = ["vim", "learning", "game", "tui", "tutorial"]
+categories = ["command-line-utilities", "games"]
+
+[dependencies]
+# TUI framework - beautiful terminal UI
+ratatui = "0.28"
+crossterm = "0.28"
+
+# Serialization for save system
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Date/time for save files & stats
+chrono = { version = "0.4", features = ["serde"] }
+
+# Random generation for procedural content
+rand = "0.8"
+
+# Regex for vim pattern matching
+regex = "1.10"
+
+# Unicode support for proper text handling
+unicode-width = "0.1"
+unicode-segmentation = "1.11"
+
+# Directory paths
+dirs = "5.0"
+
+# TTY detection
+atty = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
