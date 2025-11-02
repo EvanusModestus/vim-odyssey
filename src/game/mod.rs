@@ -241,7 +241,7 @@ impl GameState {
         if matches!(challenge.challenge_type, ChallengeType::TextNavigation { .. }) {
             match challenge.id {
                 4 => {
-                    // Challenge 4: Word search with * - start on first 'user' at position 6
+                    // Challenge 4: Word search with * - start on first 'item' at position 6
                     self.player_x = 6;
                     self.player_y = 0;
                 }
@@ -253,6 +253,36 @@ impl GameState {
                 6 => {
                     // Challenge 6: Backward word search with # - start on third 'count' at position 37
                     self.player_x = 37;
+                    self.player_y = 0;
+                }
+                10 => {
+                    // Challenge 10: { backward paragraph - start at last line
+                    if let ChallengeType::TextNavigation { text, .. } = &challenge.challenge_type {
+                        self.player_x = 0;
+                        self.player_y = text.len().saturating_sub(1);
+                    } else {
+                        self.player_x = 0;
+                        self.player_y = 0;
+                    }
+                }
+                11 => {
+                    // Challenge 11: H to top - start in middle
+                    self.player_x = 0;
+                    self.player_y = 4;
+                }
+                12 => {
+                    // Challenge 12: M to middle - start at bottom
+                    if let ChallengeType::TextNavigation { text, .. } = &challenge.challenge_type {
+                        self.player_x = 0;
+                        self.player_y = text.len().saturating_sub(1);
+                    } else {
+                        self.player_x = 0;
+                        self.player_y = 0;
+                    }
+                }
+                13 => {
+                    // Challenge 13: L to bottom - start at top
+                    self.player_x = 0;
                     self.player_y = 0;
                 }
                 _ => {
@@ -269,6 +299,10 @@ impl GameState {
 
         self.moves_made = 0;
         self.challenge_completed = false;
+
+        // Clear marks and previous position for fresh start
+        self.marks.clear();
+        self.previous_position = None;
     }
 
     fn handle_challenge(&mut self, key: KeyEvent) -> Result<()> {
