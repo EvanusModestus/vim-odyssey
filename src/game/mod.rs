@@ -36,6 +36,10 @@ pub struct GameState {
     pub moves_made: usize,
     pub challenge_completed: bool,
 
+    // Victory delay timer to show cursor at goal before victory screen
+    #[serde(skip)]
+    pub victory_delay: Option<Duration>,
+
     // Vim command state
     #[serde(skip)]
     pub count_buffer: String,
@@ -104,6 +108,7 @@ impl GameState {
             player_y: 1,
             moves_made: 0,
             challenge_completed: false,
+            victory_delay: None,
             count_buffer: String::new(),
             waiting_for_char: None,
             last_find: None,
@@ -137,6 +142,18 @@ impl GameState {
         if self.animation_timer >= Duration::from_millis(100) {
             self.animation_frame = (self.animation_frame + 1) % 8;
             self.animation_timer = Duration::ZERO;
+        }
+
+        // Handle victory delay - show cursor at goal before transitioning to victory screen
+        if let Some(remaining) = self.victory_delay {
+            if remaining <= delta {
+                // Timer expired - transition to victory screen
+                self.screen = GameScreen::Victory;
+                self.victory_delay = None;
+            } else {
+                // Count down
+                self.victory_delay = Some(remaining - delta);
+            }
         }
 
         Ok(())
@@ -430,7 +447,8 @@ impl GameState {
                         .or_insert_with(|| ChallengeProgress::new(challenge_id));
                     progress.complete(self.moves_made, challenge.optimal_moves);
 
-                    self.screen = GameScreen::Victory;
+                    // Start victory delay to show cursor at goal before victory screen
+                    self.victory_delay = Some(Duration::from_millis(800));
                 }
             } else if key.code == KeyCode::Esc {
                 // Cancel the find
@@ -798,7 +816,8 @@ impl GameState {
                 .or_insert_with(|| ChallengeProgress::new(challenge_id));
             progress.complete(self.moves_made, challenge.optimal_moves);
 
-            self.screen = GameScreen::Victory;
+            // Start victory delay to show cursor at goal before victory screen
+            self.victory_delay = Some(Duration::from_millis(800));
         }
 
         Ok(())
