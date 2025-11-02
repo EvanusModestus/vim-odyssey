@@ -59,6 +59,14 @@ pub struct GameState {
     pub last_search_pattern: Option<String>, // Last search pattern for n/N
     #[serde(skip)]
     pub last_search_forward: bool, // Direction of last search (true = forward)
+
+    // Marks state for m{a-z} and `{a-z}
+    #[serde(skip)]
+    pub marks: std::collections::HashMap<char, (usize, usize)>, // mark -> (line, col)
+    #[serde(skip)]
+    pub previous_position: Option<(usize, usize)>, // For '' jump
+    #[serde(skip)]
+    pub waiting_for_mark_char: Option<char>, // 'm' or '`' waiting for a-z
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,6 +113,9 @@ impl GameState {
             current_match_index: None,
             last_search_pattern: None,
             last_search_forward: true,
+            marks: HashMap::new(),
+            previous_position: None,
+            waiting_for_mark_char: None,
         }
     }
 
@@ -312,6 +323,39 @@ impl GameState {
                     self.current_match_index = None;
                 }
                 _ => {}
+            }
+            return Ok(());
+        }
+
+        // Check if we're waiting for a mark character (m or `)
+        if let Some(mark_cmd) = self.waiting_for_mark_char {
+            if let KeyCode::Char(mark_char) = key.code {
+                if mark_char >= 'a' && mark_char <= 'z' {
+                    if mark_cmd == 'm' {
+                        // Set mark
+                        self.marks.insert(mark_char, (self.player_y, self.player_x));
+                    } else if mark_cmd == '`' {
+                        // Jump to mark
+                        if let Some(&(mark_y, mark_x)) = self.marks.get(&mark_char) {
+                            self.previous_position = Some((self.player_y, self.player_x));
+                            self.player_y = mark_y;
+                            self.player_x = mark_x;
+                            self.moves_made += 1;
+                        }
+                    }
+                } else if mark_cmd == '`' && mark_char == '\'' {
+                    // `` - jump to previous position (same as '')
+                    if let Some((prev_y, prev_x)) = self.previous_position {
+                        let current_pos = (self.player_y, self.player_x);
+                        self.player_y = prev_y;
+                        self.player_x = prev_x;
+                        self.previous_position = Some(current_pos);
+                        self.moves_made += 1;
+                    }
+                }
+                self.waiting_for_mark_char = None;
+            } else if key.code == KeyCode::Esc {
+                self.waiting_for_mark_char = None;
             }
             return Ok(());
         }
@@ -613,6 +657,62 @@ impl GameState {
                 self.count_buffer.clear();
                 if let Some(ref pattern) = self.last_search_pattern.clone() {
                     self.search_word(&challenge, pattern, !self.last_search_forward);
+                }
+            }
+
+            // Paragraph navigation
+            KeyCode::Char('{') => {
+                // Jump to previous paragraph (previous blank line)
+                self.count_buffer.clear();
+                if let Some(text_lines) = challenge.get_text_lines() {
+                    self.jump_to_paragraph(text_lines, false);
+                }
+            }
+            KeyCode::Char('}') => {
+                // Jump to next paragraph (next blank line)
+                self.count_buffer.clear();
+                if let Some(text_lines) = challenge.get_text_lines() {
+                    self.jump_to_paragraph(text_lines, true);
+                }
+            }
+
+            // Screen position motions
+            KeyCode::Char('H') => {
+                // Jump to top of visible area (line 0)
+                self.count_buffer.clear();
+                self.player_y = 0;
+                self.moves_made += 1;
+            }
+            KeyCode::Char('M') => {
+                // Jump to middle of visible area
+                self.count_buffer.clear();
+                self.player_y = max_y / 2;
+                self.moves_made += 1;
+            }
+            KeyCode::Char('L') => {
+                // Jump to bottom of visible area
+                self.count_buffer.clear();
+                self.player_y = max_y;
+                self.moves_made += 1;
+            }
+
+            // Marks
+            KeyCode::Char('m') => {
+                // Set mark - wait for a-z
+                self.waiting_for_mark_char = Some('m');
+            }
+            KeyCode::Char('`') => {
+                // Jump to mark - wait for a-z or '
+                self.waiting_for_mark_char = Some('`');
+            }
+            KeyCode::Char('\'') if self.count_buffer.is_empty() => {
+                // '' - jump to previous position
+                if let Some((prev_y, prev_x)) = self.previous_position {
+                    let current_pos = (self.player_y, self.player_x);
+                    self.player_y = prev_y;
+                    self.player_x = prev_x;
+                    self.previous_position = Some(current_pos);
+                    self.moves_made += 1;
                 }
             }
 
@@ -1237,6 +1337,45 @@ impl GameState {
                 self.current_match_index = Some(self.search_matches.len() - 1);
                 self.player_y = y;
                 self.player_x = x;
+                self.moves_made += 1;
+            }
+        }
+    }
+
+    /// Jump to paragraph (blank line) - forward or backward
+    fn jump_to_paragraph(&mut self, text_lines: &[String], forward: bool) {
+        let current_line = self.player_y;
+
+        if forward {
+            // Search forward for next blank line
+            for i in (current_line + 1)..text_lines.len() {
+                if text_lines[i].trim().is_empty() {
+                    self.player_y = i;
+                    self.player_x = 0;
+                    self.moves_made += 1;
+                    return;
+                }
+            }
+            // If no blank line found, go to end
+            if current_line < text_lines.len() - 1 {
+                self.player_y = text_lines.len() - 1;
+                self.player_x = 0;
+                self.moves_made += 1;
+            }
+        } else {
+            // Search backward for previous blank line
+            for i in (0..current_line).rev() {
+                if text_lines[i].trim().is_empty() {
+                    self.player_y = i;
+                    self.player_x = 0;
+                    self.moves_made += 1;
+                    return;
+                }
+            }
+            // If no blank line found, go to beginning
+            if current_line > 0 {
+                self.player_y = 0;
+                self.player_x = 0;
                 self.moves_made += 1;
             }
         }

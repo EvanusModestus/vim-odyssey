@@ -46,12 +46,18 @@ pub fn render(f: &mut Frame, game: &GameState) {
         ),
     ];
 
-    // Show search mode, count buffer, or waiting for char
+    // Show search mode, count buffer, waiting for char, or waiting for mark
     if let Some(search_char) = game.search_mode {
         title_spans.push(Span::styled("│ ", Style::default().fg(Color::DarkGray)));
         title_spans.push(Span::styled(
             format!("{}{}_", search_char, game.search_buffer),
             Style::default().fg(Color::LightYellow).add_modifier(Modifier::BOLD),
+        ));
+    } else if let Some(mark_cmd) = game.waiting_for_mark_char {
+        title_spans.push(Span::styled("│ ", Style::default().fg(Color::DarkGray)));
+        title_spans.push(Span::styled(
+            format!("{}_ (press a-z)", mark_cmd),
+            Style::default().fg(Color::LightBlue).add_modifier(Modifier::BOLD),
         ));
     } else if let Some(motion_char) = game.waiting_for_char {
         title_spans.push(Span::styled("│ ", Style::default().fg(Color::DarkGray)));
@@ -206,6 +212,13 @@ pub fn render(f: &mut Frame, game: &GameState) {
             Span::raw(" line │ "),
             Span::styled("Ggg", Style::default().fg(Color::White)),
             Span::raw(" vert │ "),
+            Span::styled("{}", Style::default().fg(Color::LightGreen)),
+            Span::raw(" para │ "),
+            Span::styled("HML", Style::default().fg(Color::LightGreen)),
+            Span::raw(" screen"),
+        ]),
+        Line::from(vec![
+            Span::styled("Search: ", Style::default().fg(Color::LightYellow).add_modifier(Modifier::BOLD)),
             Span::styled("fFtT", Style::default().fg(Color::LightCyan)),
             Span::raw(" find │ "),
             Span::styled(";,", Style::default().fg(Color::LightCyan)),
@@ -216,6 +229,8 @@ pub fn render(f: &mut Frame, game: &GameState) {
             Span::raw(" search │ "),
             Span::styled("nN", Style::default().fg(Color::LightYellow)),
             Span::raw(" next │ "),
+            Span::styled("m`'", Style::default().fg(Color::LightBlue)),
+            Span::raw(" marks │ "),
             Span::styled("ESC", Style::default().fg(Color::Magenta)),
             Span::raw(" clear │ "),
             Span::styled("q", Style::default().fg(Color::Red)),
