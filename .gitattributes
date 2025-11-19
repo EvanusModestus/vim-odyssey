@@ -1,0 +1,47 @@
+# Git attributes for dotfiles repository
+# Ensures consistent line endings and file handling across platforms
+
+# Default behavior: normalize line endings to LF on checkin
+* text=auto eol=lf
+
+# Configuration files
+*.toml text eol=lf
+*.conf text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.ini text eol=lf
+
+# Shell files
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+zshrc text eol=lf
+bashrc text eol=lf
+inputrc text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.rst text eol=lf
+*.txt text eol=lf
+
+# Git files
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.gitconfig text eol=lf
+
+# Vim/Neovim files
+vimrc text eol=lf
+*.vim text eol=lf
+*.lua text eol=lf
+
+# SSH config
+config text eol=lf
+
+# Ignore files
+*ignore text eol=lf
+*rc text eol=lf
+
+# Exclude files from export archives
+.gitattributes export-ignore
+.gitignore export-ignore
