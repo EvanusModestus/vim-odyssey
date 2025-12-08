@@ -82,12 +82,6 @@ fn run_game(
         // Handle input (with timeout for animations)
         if event::poll(Duration::from_millis(50))? {
             if let Event::Key(key) = event::read()? {
-                // ESC or Q on main menu = quit
-                if game.should_quit() {
-                    break;
-                }
-
-                // Handle input
                 game.handle_key(key)?;
             }
         }

@@ -16,6 +16,7 @@ pub use player::Player;
 pub struct GameState {
     pub screen: GameScreen,
     pub player: Player,
+    #[serde(skip)]
     pub should_quit_flag: bool,
 
     // Animation state
@@ -132,6 +133,32 @@ impl GameState {
     /// Check if should quit
     pub fn should_quit(&self) -> bool {
         self.should_quit_flag
+    }
+
+    /// Check if player reached goal and handle victory
+    fn check_victory(&mut self, challenge: &Challenge, goal_x: usize, goal_y: usize) {
+        if self.challenge_completed || self.player_x != goal_x || self.player_y != goal_y {
+            return;
+        }
+
+        self.challenge_completed = true;
+
+        // Award XP and record completion
+        let (xp_earned, _rating) = challenge.calculate_xp(self.moves_made);
+        self.player.gain_xp(xp_earned);
+        self.player.challenges_completed += 1;
+        if xp_earned == 100 {
+            self.player.perfect_runs += 1;
+        }
+
+        // Update challenge progress
+        let progress = self.challenge_progress
+            .entry(challenge.id)
+            .or_insert_with(|| ChallengeProgress::new(challenge.id));
+        progress.complete(self.moves_made, challenge.optimal_moves);
+
+        // Start victory delay to show cursor at goal before victory screen
+        self.victory_delay = Some(Duration::from_millis(800));
     }
 
     /// Update animations and timed effects
@@ -430,26 +457,7 @@ impl GameState {
                 self.last_find = Some((motion_char, target_char, forward));
 
                 // Check if reached goal after the find motion
-                if self.player_x == goal_x && self.player_y == goal_y {
-                    self.challenge_completed = true;
-
-                    // Award XP and record completion
-                    let (xp_earned, _rating) = challenge.calculate_xp(self.moves_made);
-                    self.player.gain_xp(xp_earned);
-                    self.player.challenges_completed += 1;
-                    if xp_earned == 100 {
-                        self.player.perfect_runs += 1;
-                    }
-
-                    // Update challenge progress
-                    let progress = self.challenge_progress
-                        .entry(challenge_id)
-                        .or_insert_with(|| ChallengeProgress::new(challenge_id));
-                    progress.complete(self.moves_made, challenge.optimal_moves);
-
-                    // Start victory delay to show cursor at goal before victory screen
-                    self.victory_delay = Some(Duration::from_millis(800));
-                }
+                self.check_victory(&challenge, goal_x, goal_y);
             } else if key.code == KeyCode::Esc {
                 // Cancel the find
                 self.waiting_for_char = None;
@@ -799,26 +807,7 @@ impl GameState {
         }
 
         // Check if reached goal
-        if self.player_x == goal_x && self.player_y == goal_y {
-            self.challenge_completed = true;
-
-            // Award XP and record completion
-            let (xp_earned, _rating) = challenge.calculate_xp(self.moves_made);
-            self.player.gain_xp(xp_earned);
-            self.player.challenges_completed += 1;
-            if xp_earned == 100 {
-                self.player.perfect_runs += 1;
-            }
-
-            // Update challenge progress
-            let progress = self.challenge_progress
-                .entry(challenge_id)
-                .or_insert_with(|| ChallengeProgress::new(challenge_id));
-            progress.complete(self.moves_made, challenge.optimal_moves);
-
-            // Start victory delay to show cursor at goal before victory screen
-            self.victory_delay = Some(Duration::from_millis(800));
-        }
+        self.check_victory(&challenge, goal_x, goal_y);
 
         Ok(())
     }

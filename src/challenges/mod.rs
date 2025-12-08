@@ -442,20 +442,9 @@ impl Challenge {
         }
     }
 
-    pub fn is_text_based(&self) -> bool {
-        matches!(self.challenge_type, ChallengeType::TextNavigation { .. })
-    }
-
     pub fn get_text_lines(&self) -> Option<&Vec<String>> {
         match &self.challenge_type {
             ChallengeType::TextNavigation { text, .. } => Some(text),
-            _ => None,
-        }
-    }
-
-    pub fn get_text_goal(&self) -> Option<(usize, usize)> {
-        match &self.challenge_type {
-            ChallengeType::TextNavigation { goal_line, goal_col, .. } => Some((*goal_line, *goal_col)),
             _ => None,
         }
     }
