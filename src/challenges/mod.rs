@@ -401,6 +401,267 @@ impl Challenge {
                     goal_description: "Previous position".to_string(),
                 },
             },
+
+            // Challenge 17: Word motion with count
+            Challenge {
+                id: 17,
+                name: "Counted Words".to_string(),
+                temple: "Precision Counting Dojo".to_string(),
+                description: "Use 3w to skip multiple words at once".to_string(),
+                vim_skills: vec!["3w".to_string()],
+                optimal_moves: 1,
+                hint: "Press 3w to jump forward 3 words - counts make you faster!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "const first = second = third = fourth = fifth;".to_string(),
+                        "".to_string(),
+                        "Task: Use 3w to jump from 'const' to 'third' in one motion!".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 23,  // 't' in 'third'
+                    goal_description: "The word 'third'".to_string(),
+                },
+            },
+
+            // Challenge 18: End of word motion
+            Challenge {
+                id: 18,
+                name: "Word Endings".to_string(),
+                temple: "Word Motion Dojo".to_string(),
+                description: "Use e to jump to end of current/next word".to_string(),
+                vim_skills: vec!["e".to_string()],
+                optimal_moves: 1,
+                hint: "Press e to jump to the END of the current word!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "function calculateTotal(items, prices, taxes) {".to_string(),
+                        "".to_string(),
+                        "Task: From 'f' in 'function', use e to reach 'n' at end of word".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 7,  // 'n' at end of 'function'
+                    goal_description: "End of 'function'".to_string(),
+                },
+            },
+
+            // Challenge 19: Backward word with count
+            Challenge {
+                id: 19,
+                name: "Backward Leap".to_string(),
+                temple: "Precision Counting Dojo".to_string(),
+                description: "Use 2b to jump backward multiple words".to_string(),
+                vim_skills: vec!["2b".to_string()],
+                optimal_moves: 1,
+                hint: "Press 2b to jump backward 2 words!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "async function fetchUserData(userId) { return data; }".to_string(),
+                        "".to_string(),
+                        "Task: Start at 'return', use 2b to reach the opening brace".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 38,  // '{'
+                    goal_description: "Opening brace".to_string(),
+                },
+            },
+
+            // Challenge 20: Line start with ^
+            Challenge {
+                id: 20,
+                name: "First Non-Blank".to_string(),
+                temple: "Line Navigation Dojo".to_string(),
+                description: "Use ^ to jump to first non-whitespace character".to_string(),
+                vim_skills: vec!["^".to_string()],
+                optimal_moves: 1,
+                hint: "Press ^ to jump to the first non-blank character on the line!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "    const indented = true;  // Start at the semicolon".to_string(),
+                        "".to_string(),
+                        "Task: Use ^ to jump from end of line to 'const'".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 4,  // 'c' in 'const' (first non-blank)
+                    goal_description: "First non-blank character".to_string(),
+                },
+            },
+
+            // Challenge 21: Line start with 0
+            Challenge {
+                id: 21,
+                name: "Column Zero".to_string(),
+                temple: "Line Navigation Dojo".to_string(),
+                description: "Use 0 to jump to absolute start of line".to_string(),
+                vim_skills: vec!["0".to_string()],
+                optimal_moves: 1,
+                hint: "Press 0 to jump to column 0 - the very start of the line!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "        deeply.nested.call();  // Start somewhere in the middle".to_string(),
+                        "".to_string(),
+                        "Task: Use 0 to jump to the absolute beginning (before spaces)".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 0,
+                    goal_description: "Column zero".to_string(),
+                },
+            },
+
+            // Challenge 22: End of line with $
+            Challenge {
+                id: 22,
+                name: "Line's End".to_string(),
+                temple: "Line Navigation Dojo".to_string(),
+                description: "Use $ to jump to end of line".to_string(),
+                vim_skills: vec!["$".to_string()],
+                optimal_moves: 1,
+                hint: "Press $ to jump to the last character on the line!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "export default class UserController extends BaseController {".to_string(),
+                        "".to_string(),
+                        "Task: Use $ to jump to the opening brace at the end".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 60,  // '{' at end
+                    goal_description: "End of line".to_string(),
+                },
+            },
+
+            // Challenge 23: Repeat find with semicolon
+            Challenge {
+                id: 23,
+                name: "Find and Repeat".to_string(),
+                temple: "Character Find Arena".to_string(),
+                description: "Use f then ; to repeat the find motion".to_string(),
+                vim_skills: vec!["f".to_string(), ";".to_string()],
+                optimal_moves: 2,
+                hint: "Press f( to find first paren, then ; to find the NEXT one!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "func(a, b) + func(c, d) + func(e, f);".to_string(),
+                        "".to_string(),
+                        "Task: Use f( then ; to reach the SECOND opening paren".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 17,  // Second '('
+                    goal_description: "Second opening paren".to_string(),
+                },
+            },
+
+            // Challenge 24: Reverse find with comma
+            Challenge {
+                id: 24,
+                name: "Find in Reverse".to_string(),
+                temple: "Character Find Arena".to_string(),
+                description: "Use , to repeat find in opposite direction".to_string(),
+                vim_skills: vec!["f".to_string(), ",".to_string()],
+                optimal_moves: 2,
+                hint: "First do f) to find a paren, then , to go BACKWARD to previous!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "map(x => filter(y => reduce(z => z)));".to_string(),
+                        "".to_string(),
+                        "Task: Start at end. Use f( to find, then , to reverse to the middle (".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 15,  // The ( before 'y'
+                    goal_description: "Middle opening paren".to_string(),
+                },
+            },
+
+            // Challenge 25: Go to specific line
+            Challenge {
+                id: 25,
+                name: "Line Number Jump".to_string(),
+                temple: "Vertical Navigation Dojo".to_string(),
+                description: "Use 5G to jump to a specific line number".to_string(),
+                vim_skills: vec!["5G".to_string()],
+                optimal_moves: 1,
+                hint: "Press 5G to jump directly to line 5!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "Line 1: imports".to_string(),
+                        "Line 2: constants".to_string(),
+                        "Line 3: types".to_string(),
+                        "Line 4: interfaces".to_string(),
+                        "Line 5: TARGET - jump here with 5G".to_string(),
+                        "Line 6: functions".to_string(),
+                        "Line 7: exports".to_string(),
+                    ],
+                    goal_line: 4,  // 0-indexed, so line 5 is index 4
+                    goal_col: 0,
+                    goal_description: "Line 5".to_string(),
+                },
+            },
+
+            // Challenge 26: Multiple paragraph jumps
+            Challenge {
+                id: 26,
+                name: "Paragraph Hopping".to_string(),
+                temple: "Multi-line Code Arena".to_string(),
+                description: "Use 2} to skip multiple paragraphs".to_string(),
+                vim_skills: vec!["2}".to_string()],
+                optimal_moves: 1,
+                hint: "Press 2} to skip TWO paragraphs at once!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "// Section 1".to_string(),
+                        "const a = 1;".to_string(),
+                        "".to_string(),
+                        "// Section 2".to_string(),
+                        "const b = 2;".to_string(),
+                        "".to_string(),
+                        "// Section 3 - TARGET".to_string(),
+                        "const c = 3;".to_string(),
+                    ],
+                    goal_line: 5,  // Second blank line
+                    goal_col: 0,
+                    goal_description: "Second blank line".to_string(),
+                },
+            },
+
+            // Challenge 27: Complex bracket navigation
+            Challenge {
+                id: 27,
+                name: "Nested Brackets".to_string(),
+                temple: "Nested Code Temple".to_string(),
+                description: "Navigate deeply nested brackets with %".to_string(),
+                vim_skills: vec!["%".to_string()],
+                optimal_moves: 1,
+                hint: "Position on a bracket and press % to jump to its match!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "const result = arr.map(x => ({ value: calc(x) }));".to_string(),
+                        "".to_string(),
+                        "Task: From the first (, find its matching ) at the very end".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 48,  // Final ')'
+                    goal_description: "Outermost closing paren".to_string(),
+                },
+            },
+
+            // Challenge 28: Search and repeat
+            Challenge {
+                id: 28,
+                name: "Search Chain".to_string(),
+                temple: "Advanced Search Arena".to_string(),
+                description: "Use / to search, then n multiple times".to_string(),
+                vim_skills: vec!["/".to_string(), "n".to_string()],
+                optimal_moves: 4,  // /, type, enter, n, n
+                hint: "Search with /val then press n twice to find the THIRD match!".to_string(),
+                challenge_type: ChallengeType::TextNavigation {
+                    text: vec![
+                        "const val1 = getValue(); const val2 = val1 + val3;".to_string(),
+                        "".to_string(),
+                        "Task: Search for 'val' and use n to reach 'val3'".to_string(),
+                    ],
+                    goal_line: 0,
+                    goal_col: 44,  // 'v' in 'val3'
+                    goal_description: "Third 'val'".to_string(),
+                },
+            },
         ]
     }
 

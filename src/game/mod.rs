@@ -28,6 +28,8 @@ pub struct GameState {
     // UI state
     pub menu_selected: usize,
     pub challenge_selected: usize,
+    #[serde(skip)]
+    pub challenge_scroll_offset: usize,
 
     // Challenge state
     pub current_challenge_id: Option<usize>,
@@ -103,6 +105,7 @@ impl GameState {
             animation_timer: Duration::ZERO,
             menu_selected: 0,
             challenge_selected: 0,
+            challenge_scroll_offset: 0,
             current_challenge_id: None,
             challenge_progress: HashMap::new(),
             player_x: 1,
@@ -249,17 +252,37 @@ impl GameState {
         use crossterm::event::KeyCode;
 
         let num_challenges = Challenge::all_challenges().len();
+        // Approximate visible items (will be adjusted by UI based on actual height)
+        let visible_items = 8;
 
         match key.code {
             KeyCode::Up | KeyCode::Char('k') => {
                 if self.challenge_selected > 0 {
                     self.challenge_selected -= 1;
+                    // Scroll up if selection goes above visible area
+                    if self.challenge_selected < self.challenge_scroll_offset {
+                        self.challenge_scroll_offset = self.challenge_selected;
+                    }
                 }
             }
             KeyCode::Down | KeyCode::Char('j') => {
                 if self.challenge_selected < num_challenges - 1 {
                     self.challenge_selected += 1;
+                    // Scroll down if selection goes below visible area
+                    if self.challenge_selected >= self.challenge_scroll_offset + visible_items {
+                        self.challenge_scroll_offset = self.challenge_selected - visible_items + 1;
+                    }
                 }
+            }
+            KeyCode::Char('g') => {
+                // gg - go to top
+                self.challenge_selected = 0;
+                self.challenge_scroll_offset = 0;
+            }
+            KeyCode::Char('G') => {
+                // G - go to bottom
+                self.challenge_selected = num_challenges - 1;
+                self.challenge_scroll_offset = num_challenges.saturating_sub(visible_items);
             }
             KeyCode::Enter => {
                 // Start selected challenge
@@ -327,6 +350,31 @@ impl GameState {
                 13 => {
                     // Challenge 13: L to bottom - start at top
                     self.player_x = 0;
+                    self.player_y = 0;
+                }
+                19 => {
+                    // Challenge 19: Backward word - start at 'return'
+                    self.player_x = 40;
+                    self.player_y = 0;
+                }
+                20 => {
+                    // Challenge 20: ^ motion - start at end of line
+                    self.player_x = 25;
+                    self.player_y = 0;
+                }
+                21 => {
+                    // Challenge 21: 0 motion - start in middle of line
+                    self.player_x = 20;
+                    self.player_y = 0;
+                }
+                24 => {
+                    // Challenge 24: Reverse find - start at end of line
+                    self.player_x = 37;
+                    self.player_y = 0;
+                }
+                27 => {
+                    // Challenge 27: Nested brackets - start at first (
+                    self.player_x = 22;
                     self.player_y = 0;
                 }
                 _ => {

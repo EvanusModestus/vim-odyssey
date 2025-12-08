@@ -27,7 +27,7 @@ pub fn render(f: &mut Frame, game: &GameState) {
             Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
         )),
         Line::from(Span::styled(
-            "║   SELECT YOUR CHALLENGE   ║",
+            "║     SELECT YOUR CHALLENGE     ║",
             Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD),
         )),
         Line::from(Span::styled(
@@ -39,11 +39,25 @@ pub fn render(f: &mut Frame, game: &GameState) {
     let title_widget = Paragraph::new(title).alignment(Alignment::Center);
     f.render_widget(title_widget, chunks[0]);
 
-    // Challenge list
+    // Calculate visible items based on available height
+    // Each item takes 2 lines, plus borders (2 lines)
+    let available_height = chunks[1].height as usize;
+    let visible_items = (available_height.saturating_sub(2)) / 2;
+
+    // Challenge list with scrolling
     let challenges = Challenge::all_challenges();
+    let total_challenges = challenges.len();
+    let scroll_offset = game.challenge_scroll_offset.min(total_challenges.saturating_sub(visible_items));
+
+    // Determine visible range
+    let start_idx = scroll_offset;
+    let end_idx = (scroll_offset + visible_items).min(total_challenges);
+
     let items: Vec<ListItem> = challenges
         .iter()
         .enumerate()
+        .skip(start_idx)
+        .take(end_idx - start_idx)
         .map(|(i, challenge)| {
             let is_selected = i == game.challenge_selected;
 
@@ -58,7 +72,7 @@ pub fn render(f: &mut Frame, game: &GameState) {
             // Get best score if available
             let best_score = if let Some(prog) = progress {
                 if let Some(best) = prog.best_moves {
-                    format!(" (Best: {})", best)
+                    format!(" (Best: {} / Optimal: {})", best, challenge.optimal_moves)
                 } else {
                     String::new()
                 }
@@ -75,7 +89,7 @@ pub fn render(f: &mut Frame, game: &GameState) {
                 Style::default().fg(Color::White)
             };
 
-            let prefix = if is_selected { "⮞ " } else { "  " };
+            let prefix = if is_selected { "▶ " } else { "  " };
 
             let text = vec![
                 Line::from(vec![
@@ -89,7 +103,7 @@ pub fn render(f: &mut Frame, game: &GameState) {
                 Line::from(vec![
                     Span::raw("     "),
                     Span::styled(
-                        format!("{} - {}", challenge.temple, challenge.description),
+                        format!("{}", challenge.description),
                         Style::default().fg(Color::Gray).add_modifier(Modifier::ITALIC),
                     ),
                     Span::styled(
@@ -103,12 +117,32 @@ pub fn render(f: &mut Frame, game: &GameState) {
         })
         .collect();
 
+    // Build title with scroll indicator
+    let scroll_indicator = if total_challenges > visible_items {
+        let current_pos = game.challenge_selected + 1;
+        format!(" {} Challenges ({}/{}) ", total_challenges, current_pos, total_challenges)
+    } else {
+        format!(" {} Challenges ", total_challenges)
+    };
+
+    // Add scroll arrows to title
+    let has_more_above = scroll_offset > 0;
+    let has_more_below = end_idx < total_challenges;
+
+    let scroll_hint = match (has_more_above, has_more_below) {
+        (true, true) => " [↑↓ scroll] ",
+        (true, false) => " [↑ scroll] ",
+        (false, true) => " [↓ scroll] ",
+        (false, false) => "",
+    };
+
     let list = List::new(items).block(
         Block::default()
             .borders(Borders::ALL)
             .border_style(Style::default().fg(Color::Green))
-            .title(format!(" {} Challenges Available ", challenges.len()))
-            .title_style(Style::default().fg(Color::Green)),
+            .title(scroll_indicator)
+            .title_style(Style::default().fg(Color::Green))
+            .title_bottom(Line::from(scroll_hint).style(Style::default().fg(Color::DarkGray))),
     );
 
     f.render_widget(list, chunks[1]);
@@ -116,11 +150,13 @@ pub fn render(f: &mut Frame, game: &GameState) {
     // Instructions
     let instructions = Line::from(vec![
         Span::styled("j/k", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-        Span::raw(" to navigate | "),
+        Span::raw(" navigate | "),
+        Span::styled("gg/G", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
+        Span::raw(" top/bottom | "),
         Span::styled("Enter", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)),
-        Span::raw(" to start | "),
+        Span::raw(" start | "),
         Span::styled("q", Style::default().fg(Color::Red)),
-        Span::raw(" to go back"),
+        Span::raw(" back"),
     ]);
 
     let instructions_widget = Paragraph::new(instructions)
